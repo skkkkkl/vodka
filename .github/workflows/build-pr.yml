@@ -1,0 +1,26 @@
+name: build-902
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: MarkPorohnja/vodka
+          ref: fix/gi-ultra-reflections
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.98.1
+      - name: Build vodka
+        shell: powershell
+        run: cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vodka-pr902
+          if-no-files-found: error
+          path: |
+            target/x86_64-pc-windows-msvc/release/vodka.exe
+            target/shader-replace/**
