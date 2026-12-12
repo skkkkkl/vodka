@@ -1,4 +1,4 @@
-name: build-902
+name: build-diag
 on:
   workflow_dispatch:
 
@@ -14,12 +14,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.98.1
-      - name: Build vodka
+      - name: Build vodka diagnostics
         shell: powershell
-        run: cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
+        run: cargo build --release --locked -p larp --target x86_64-pc-windows-msvc --features diagnostics
       - uses: actions/upload-artifact@v4
         with:
-          name: vodka-pr902
+          name: vodka-diag
           if-no-files-found: error
           path: |
             target/x86_64-pc-windows-msvc/release/vodka.exe
