@@ -1,4 +1,4 @@
-name: build-diag
+name: build-inputfix
 on:
   workflow_dispatch:
 
@@ -9,18 +9,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: MarkPorohnja/vodka
-          ref: fix/gi-ultra-reflections
+          repository: skuza-oss/vodka
+          ref: v0.6.3
       - uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: 1.98.1
-      - name: Build vodka diagnostics
-        shell: powershell
-        run: cargo build --release --locked -p larp --target x86_64-pc-windows-msvc --features diagnostics
+      - name: Patch menu swallow
+        shell: pwsh
+        run: |
+          $p = 'crates/larp-hle/src/settings/menu.rs'
+          $s = Get-Content $p -Raw
+          $old = 'if s.menu.swallow && anything {'
+          $new = 'if s.menu.swallow && raw_vks.iter().any(|&vk| vk == 0x79) {'
+          if (-not $s.Contains($old)) { throw 'patch anchor not found' }
+          $s = $s.Replace($old, $new)
+          Set-Content -Path $p -Value $s -NoNewline
+          'patched'
+      - name: Build vodka
+        shell: pwsh
+        run: cargo build --release --locked -p larp --target x86_64-pc-windows-msvc
       - uses: actions/upload-artifact@v4
         with:
-          name: vodka-diag
+          name: vodka-inputfix
           if-no-files-found: error
           path: |
             target/x86_64-pc-windows-msvc/release/vodka.exe
-            target/shader-replace/**
